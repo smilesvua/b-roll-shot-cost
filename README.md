@@ -2,6 +2,8 @@
 
 An API bill counts attempts. An editor needs distinct shots. This small Python example calculates what each usable B-roll shot cost, including paid retries and rejected takes.
 
+To run the same calculation with a local agent, see the [Agent Skills guide](agent-skill.md).
+
 ## Run the example
 
 Use Python 3.6 or later from the folder containing [shot_cost.py](shot_cost.py) and [shots.csv](shots.csv). The script runs offline with the standard library.
