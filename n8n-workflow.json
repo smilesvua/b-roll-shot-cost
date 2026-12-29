@@ -1,0 +1,48 @@
+{
+  "name": "Cost per usable B-roll shot",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Each row contains a charge label, shot, billed US cents and review result.\nconst notifications = [\n  [\"c1\", \"street\", 5, false],\n  [\"c2\", \"street\", 5, true],\n  [\"c3\", \"sky\",    5, true],\n  [\"c3\", \"sky\",    5, true],\n  [\"c4\", \"sky\",    5, true],\n];\n\nconst charges = new Map();\nconst covered = new Set();\nlet cents = 0;\nfor (const [charge, shot, amount, accepted] of notifications) {\n  const detail = JSON.stringify([shot, amount, accepted]);\n  if (charges.has(charge)) {\n    if (charges.get(charge) !== detail) throw new Error(\"Conflicting charge\");\n    continue;\n  }\n  charges.set(charge, detail);\n  cents += amount;\n  if (accepted) covered.add(shot);\n}\nreturn [{ json: {\n  notifications: notifications.length,\n  charges: charges.size,\n  spendUSD: (cents / 100).toFixed(2),\n  usableShots: covered.size,\n  usdPerUsableShot: covered.size ? (cents / 100 / covered.size).toFixed(4) : null\n} }];"
+      },
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Calculate shot cost",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Calculate shot cost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
